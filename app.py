@@ -1,18 +1,18 @@
 import os
 
-import anthropic
 import pandas as pd
 import plotly.express as px
 import streamlit as st
+from google import genai
 
-CHAT_MODEL = "claude-sonnet-5"
+CHAT_MODEL = "gemini-3.6-flash"
 
 
 def get_api_key():
     try:
-        return st.secrets["ANTHROPIC_API_KEY"]
+        return st.secrets["GEMINI_API_KEY"]
     except Exception:
-        return os.environ.get("ANTHROPIC_API_KEY")
+        return os.environ.get("GEMINI_API_KEY")
 
 st.set_page_config(page_title="삼성 vs LG 전자제품 대시보드", layout="wide")
 
@@ -185,7 +185,7 @@ if "chat_messages" not in st.session_state:
     st.session_state.chat_messages = []
 
 if not api_key:
-    st.info("챗봇을 사용하려면 환경변수 `ANTHROPIC_API_KEY`를 설정하거나 `.streamlit/secrets.toml`에 추가하세요.")
+    st.info("챗봇을 사용하려면 환경변수 `GEMINI_API_KEY`를 설정하거나 `.streamlit/secrets.toml`에 추가하세요.")
 else:
     if st.button("대화 초기화"):
         st.session_state.chat_messages = []
@@ -210,14 +210,12 @@ else:
         with st.chat_message("assistant"):
             with st.spinner("분석 중..."):
                 try:
-                    client = anthropic.Anthropic(api_key=api_key)
-                    response = client.messages.create(
+                    client = genai.Client(api_key=api_key)
+                    response = client.models.generate_content(
                         model=CHAT_MODEL,
-                        max_tokens=1024,
-                        system=system_prompt,
-                        messages=[{"role": "user", "content": question}],
+                        contents=f"{system_prompt}\n\n[사용자 질문]\n{question}",
                     )
-                    answer = response.content[0].text
+                    answer = response.text
                 except Exception as e:
                     answer = f"오류가 발생했습니다: {e}"
                 st.markdown(answer)
