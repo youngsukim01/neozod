@@ -2,3 +2,5 @@
 ~$*.xls
 ~$*.docx
 ~$*.pptx
+.streamlit/secrets.toml
+*_backup_*.csv
